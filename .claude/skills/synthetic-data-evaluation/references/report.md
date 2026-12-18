@@ -62,8 +62,43 @@ Cross-modality links asserted (e.g. ECG heart rate follows the observations tabl
 Fidelity deliberately traded for coherence, and where.
 
 ## 7. Evaluation — fidelity
-Univariate, multivariate, clinical plausibility. Tool used. Result per level.
-State which levels could not run and why.
+
+### RAG summary
+
+| Level | Scope | Test | RAG | Result |
+| --- | --- | --- | --- | --- |
+| L0 | Schema conformance | [test_description from constraint or evaluator] | 🟢/🔴 | [evidence] |
+| L0 | Cross-table FK | [FK constraint test_descriptions] | 🟢/🔴 | [N/N pass] |
+| L1 | Univariate: [field] | [metric, reference, threshold from test_description] | 🟢/🟡/🔴 | [H = X.XXXX] |
+| L1 | Missingness: [field] | [field missingness within Npp of published rate] | 🟢/🟡/🔴 | [X.X% (Y.Ypp off)] |
+| L2 | Multivariate: [pair] | [association metric and expected direction] | 🟢/🟡/🔴 | [V = X.XXXX] |
+| L3 | Clinical: [rule] | [cross-field rule or range constraint test_description] | 🟢/🔴 | [PASS or N violations] |
+| Fairness | [check] | [test_description] | 🟢/🟡/🔴 | [evidence] |
+
+The **Test column is mandatory.** It states the specific validation: the metric, reference source,
+and threshold. Populate from `evaluation_results.json` when it exists. Checks that did not run
+get RAG='⚪' and Test='[description] — not run: [reason]'.
+
+RAG values use emoji circles: 🟢 Green, 🟡 Amber, 🔴 Red, ⚪ not run. These render in GitHub,
+VS Code preview, and most markdown viewers.
+
+RAG bands defined in `fidelity.md` (fidelity metrics) and `fairness.md` (fairness metrics).
+
+### Exceptions (Amber and Red)
+
+| Field / pair | Metric | Value | RAG | Issue |
+| --- | --- | --- | --- | --- |
+
+Only items that did not score Green. Omit this table if all checks are Green.
+
+### Detail
+
+Univariate, multivariate, missingness, clinical plausibility results with full context.
+Tool used. Result per level. State which levels could not run and why.
+
+Include which protected characteristics were checked for fairness, which published disparity
+sources were used, and whether fairness-adjusted generation was applied. At Medium, record
+whether advisory fairness checks were run or skipped.
 
 ## 8. Evaluation — utility
 TSTR result with the real-trained baseline and the gap, or the reason TSTR could not run.
@@ -80,6 +115,14 @@ If not established, say what would need to run to establish it.
 
 ## 10. Limitations
 Known gaps, unverified assumptions, modalities excluded, anything a reader would otherwise assume.
+
+### Correction history (if applicable)
+
+If RED results were fixed during the generation correction loop (Step 8b), record each iteration:
+
+| Iteration | RED resolved | Fix applied |
+| --- | --- | --- |
+| 1 | [constraint_id and description] | [what code change was made] |
 ```
 
 ## Why the report replaces pass/fail thresholds
@@ -88,3 +131,8 @@ No threshold has been agreed for what fidelity score is acceptable. Inventing on
 precision. The report instead makes the basis of every claim explicit, so a reader can judge
 fitness for their own use. A number without its method, provenance and unrun checks beside it is
 not evidence.
+
+RAG bands (Green/Amber/Red) were introduced as interpretation guidance — they signal where to
+look, not whether a dataset passes or fails. A Red rating means "investigate this metric," not
+"reject the dataset." The RAG summary table gives at-a-glance readability; the detail section
+provides the context needed to judge fitness for use.
